@@ -168,7 +168,9 @@ export function BillForm({ type, bill, open, onClose, onRestructure, onStopRecur
       setCurrent(r.bill); setManualFor(null);
       if (r.classification) {
         toast.success(`Detectado como ${ATTACHMENT_SLOT_LABEL[r.slot].toLowerCase()} (confiança ${confLabel[r.classification.confidence]})`);
-        if (r.classification.barcode && !f.barcode) setF((p) => ({ ...p, barcode: r.classification!.barcode! }));
+        // o servidor já gravou na conta o código de barras e o PIX lidos (se ela não tinha): o formulário
+        // mostra os mesmos — senão o campo ficava vazio e o Salvar apagava o PIX recém-gravado
+        setF((p) => ({ ...p, barcode: p.barcode || r.bill.barcode || '', pixKey: p.pixKey || r.bill.pixKey || '' }));
       } else toast.success(`${ATTACHMENT_SLOT_LABEL[r.slot]} anexado`);
       qc.invalidateQueries({ queryKey: ['bills'] });
     } catch (e) {

@@ -8,6 +8,12 @@ Como atualizar: [docs/publicacao-com-traefik.md](docs/publicacao-com-traefik.md#
 
 ## [Não lançado]
 
+## [1.41.1] - 2026-12-08
+
+### Corrigido
+- Anexar o boleto numa conta já cadastrada: o PIX lido do arquivo (QR Code) aparece no campo PIX da janela. Antes ele ficava vazio e, ao Salvar, o PIX que o sistema tinha acabado de guardar era apagado.
+- Guia do FGTS Digital: o vencimento ("Pagar este documento até") passa a ser lido, e o texto "do Empregador" não aparece mais como descrição da conta.
+
 ## [1.41.0] - 2026-11-27
 
 ### Novo

@@ -74,10 +74,15 @@ function extractExtras(text: string) {
   const vm = text.match(valueRe) ?? text.match(GUIDE_VALUE);
   if (vm) amount = parseMoneyInput(vm[vm.length - 1]!);
   let dueDate: string | null = null;
-  const dm = text.match(/vencimento[^\d\n]{0,30}(\d{2})\/(\d{2})\/(\d{4})/i) ?? text.match(/(?:pagar\s+(?:este\s+documento\s+)?|para\s+pagamento\s+)at[ée][^\d\n]{0,20}\n?[ \t]*(\d{2})\/(\d{2})\/(\d{4})/i);
+  // Guia do FGTS lida por OCR: os títulos de duas colunas viram uma linha só, e a data aparece no fim
+  // da linha de baixo, depois do título da coluna ao lado ("… Razão Social do Empregador 18/12/2026")
+  const dm = text.match(/vencimento[^\d\n]{0,30}(\d{2})\/(\d{2})\/(\d{4})/i) ?? text.match(/(?:pagar\s+(?:este\s+documento\s+)?|para\s+pagamento\s+)at[ée][^\d\n]{0,20}\n?[ \t]*(\d{2})\/(\d{2})\/(\d{4})/i)
+    ?? text.match(/pagar\s+este\s+documento\s+at[ée][^\d\n]{0,20}\n[^\d\n]{0,100}(\d{2})\/(\d{2})\/(\d{4})/i);
   if (dm) dueDate = `${dm[3]}-${dm[2]}-${dm[1]}`;
   const bm = text.match(/(?:benefici[aá]rio|cedente|raz[aã]o social)[\s:\-]{0,60}([A-ZÀ-Ü0-9][^\n]{3,80})/i);
-  return { pixCode, pixKey, pixAmount, invoiceKey: nfKey?.[1] ?? null, amount, dueDate, beneficiary: bm?.[1]?.trim() ?? null };
+  // "Razão Social do Empregador": o rótulo continua, não é o nome de quem recebe
+  const beneficiary = bm?.[1]?.trim() && !/^d[aeo]s?\s/i.test(bm[1]) ? bm[1].trim() : null;
+  return { pixCode, pixKey, pixAmount, invoiceKey: nfKey?.[1] ?? null, amount, dueDate, beneficiary };
 }
 
 const BASE: Classification = {
